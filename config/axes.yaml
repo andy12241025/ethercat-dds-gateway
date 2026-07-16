@@ -1,0 +1,33 @@
+# Machine description for the EtherCAT -> DDS gateway.
+#
+# This file documents the real bus and is parsed in a later milestone to build
+# axes without recompiling. Bus order matches the daisy chain:
+#   NIC -> SV660N (IN/OUT) -> CL3C-EC507 (IN)
+
+bus:
+  # EtherCAT-dedicated NIC. Use a separate Intel adapter (i210/i226-V) and
+  # disable interrupt coalescing: ethtool -C <iface> rx-usecs 0 rx-frames 1 ...
+  interface: "enp3s0"
+  cycle_time_us: 1000          # 1 kHz
+  distributed_clocks: true     # both drives support DC SYNC0
+
+axes:
+  - name: servo_x
+    vendor: "Inovance SV660N-S1R6I"
+    position: 0                 # slave position on the bus
+    counts_per_rev: 8388608     # 23-bit single-turn encoder
+    default_mode: CSP           # CSP | CSV | CST | PP | PV | PT | HM
+    max_velocity_rps: 50.0
+    max_accel_rps2: 300.0
+    supports_torque: true
+    # ESI: esi/SV660N-Ecat_v0.09.xml (drive firmware H0100=901.4+)
+
+  - name: stepper_y
+    vendor: "Leadshine CL3C-EC507 + 57CM23-Z"
+    position: 1
+    counts_per_rev: 4000        # 1000-line incremental x4
+    default_mode: CSP
+    max_velocity_rps: 15.0
+    max_accel_rps2: 80.0
+    supports_torque: false      # CL3C economy line: CSP/PP/PV/HM only
+    # ESI: esi/Leadshine_CL3C-EC.xml

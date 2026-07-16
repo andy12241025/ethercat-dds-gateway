@@ -1,0 +1,5 @@
+# Point clangd at the CMake-generated compile database so it resolves the
+# include/ and src/ search paths (otherwise headers like "gw/cia402.hpp"
+# appear "not found" during single-file indexing).
+CompileFlags:
+  CompileCommandsDir: build
